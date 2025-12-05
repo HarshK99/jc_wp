@@ -70,8 +70,8 @@
 							<div id="primary-menu" class="main-nav">
 								<ul class="menu">
 									<li class="menu-item"><a href="<?php echo home_url(); ?>">Home</a></li>
-									<li class="menu-item"><a href="<?php echo get_post_type_archive_link( 'book' ); ?>">Books</a></li>
-									<li class="menu-item"><a href="<?php echo get_permalink( get_option( 'page_for_posts' ) ); ?>">Blogs</a></li>
+									<li class="menu-item"><a href="<?php echo home_url( '/books' ); ?>">Books</a></li>
+									<li class="menu-item"><a href="<?php echo home_url( '/blogs' ); ?>">Blogs</a></li>
 									<li class="menu-item"><a href="<?php echo home_url( '/contact-us' ); ?>">Contact Us</a></li>
 								</ul>
 							</div>
