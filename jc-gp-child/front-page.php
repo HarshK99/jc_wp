@@ -28,19 +28,22 @@ get_header(); ?>
 
 <div id="books" class="jc-books-grid">
     <h2>Featured Books</h2>
+    <p class="section-subtitle">Discover our most beloved stories that have captured young hearts</p>
 
     <?php
-    // Query for featured books (you can modify this query as needed)
+    // Query for featured books - show latest 8 featured books
     $args = array(
         'post_type' => 'book',
-        'posts_per_page' => 6,
+        'posts_per_page' => 8,
         'meta_query' => array(
             array(
                 'key' => 'featured',
                 'value' => '1',
                 'compare' => '='
             )
-        )
+        ),
+        'orderby' => 'date',
+        'order' => 'DESC'
     );
 
     $featured_books = new WP_Query( $args );
@@ -53,36 +56,74 @@ get_header(); ?>
             <div class="jc-book-card">
                 <?php if ( has_post_thumbnail() ) : ?>
                     <div class="book-cover">
-                        <a href="<?php the_permalink(); ?>">
-                            <?php the_post_thumbnail( 'medium' ); ?>
+                        <a href="<?php the_permalink(); ?>" class="book-link">
+                            <?php the_post_thumbnail( 'medium', array('alt' => get_the_title()) ); ?>
+                            <div class="book-overlay">
+                                <span class="view-details">View Details</span>
+                            </div>
                         </a>
                     </div>
                 <?php endif; ?>
 
-                <h3><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h3>
+                <div class="book-info">
+                    <h3 class="book-title">
+                        <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+                    </h3>
 
-                <div class="book-excerpt">
-                    <?php the_excerpt(); ?>
+                    <div class="book-meta">
+                        <?php
+                        $age_group = get_post_meta( get_the_ID(), 'age_group', true );
+                        $isbn = get_post_meta( get_the_ID(), 'isbn', true );
+                        $pages = get_post_meta( get_the_ID(), 'pages', true );
+
+                        if ( $age_group ) :
+                            echo '<span class="age-badge">Age: ' . esc_html( $age_group ) . '</span>';
+                        endif;
+
+                        if ( $pages ) :
+                            echo '<span class="pages-info">' . esc_html( $pages ) . ' pages</span>';
+                        endif;
+                        ?>
+                    </div>
+
+                    <div class="book-excerpt">
+                        <?php
+                        $excerpt = get_the_excerpt();
+                        if ( strlen( $excerpt ) > 120 ) {
+                            $excerpt = substr( $excerpt, 0, 120 ) . '...';
+                        }
+                        echo $excerpt;
+                        ?>
+                    </div>
+
+                    <div class="book-actions">
+                        <a href="<?php the_permalink(); ?>" class="details-button">Learn More</a>
+                        <?php
+                        $purchase_link = get_post_meta( get_the_ID(), 'purchase_link', true );
+                        if ( $purchase_link ) :
+                            echo '<a href="' . esc_url( $purchase_link ) . '" class="purchase-button" target="_blank">Buy Now</a>';
+                        endif;
+                        ?>
+                    </div>
                 </div>
-
-                <?php
-                $age_group = get_post_meta( get_the_ID(), 'age_group', true );
-                if ( $age_group ) :
-                    echo '<p class="age-group">Age: ' . esc_html( $age_group ) . '</p>';
-                endif;
-
-                $purchase_link = get_post_meta( get_the_ID(), 'purchase_link', true );
-                if ( $purchase_link ) :
-                    echo '<a href="' . esc_url( $purchase_link ) . '" class="purchase-button" target="_blank">Buy Now</a>';
-                endif;
-                ?>
             </div>
             <?php
         endwhile;
         echo '</div>';
+
+        // Add "View All Books" button
+        echo '<div class="view-all-books">';
+        echo '<a href="' . get_post_type_archive_link( 'book' ) . '" class="view-all-button">View All Books</a>';
+        echo '</div>';
+
         wp_reset_postdata();
     else :
-        echo '<p>No featured books found. Add some books and mark them as featured.</p>';
+        // No featured books - show placeholder or call to action
+        echo '<div class="no-books-message">';
+        echo '<h3>Coming Soon!</h3>';
+        echo '<p>We\'re working on bringing you amazing stories. Check back soon for our featured collection.</p>';
+        echo '<a href="' . get_post_type_archive_link( 'book' ) . '" class="browse-books-button">Browse All Books</a>';
+        echo '</div>';
     endif;
     ?>
 </div>
